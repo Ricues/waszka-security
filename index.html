@@ -6,147 +6,144 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>WASZKA-SECURITY v2</title>
     <style>
-        /* Globalne style */
+        :root {
+            color-scheme: light;
+            --pine: #12392e;
+            --ink: #20372f;
+            --muted: #eaf1eb;
+            --paper: #fffefa;
+            --gold: #d7bc80;
+            --line: #e2e8e1;
+            --wine: #803646;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             margin: 0;
-            padding: 0;
-            background-color: #f4f7f9;
-            color: #333;
-            box-sizing: border-box;
+            font: 1rem/1.5 "Segoe UI", Tahoma, sans-serif;
+            color: var(--ink);
+            background: linear-gradient(160deg, #edf3ee, #faf7ee 60%, #eef3ef);
         }
 
         header {
-            background-color: #2d3e50;
-            color: white;
-            padding: 20px;
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            display: grid;
+            place-items: center;
+            min-height: 225px;
+            padding: 48px 24px;
             text-align: center;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            border-bottom: 2px solid #2c3e50;
+            color: var(--paper);
+            background: linear-gradient(115deg, #102d26, #1d4b3b);
+            border-bottom: 4px solid var(--gold);
         }
+
+        header::before, header::after {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            top: -105px;
+            width: 310px;
+            aspect-ratio: 1;
+            border: 1px solid #d7bc8060;
+            border-radius: 50%;
+            box-shadow: 0 0 0 16px #d7bc8014, 0 0 0 36px #d7bc8010;
+            pointer-events: none;
+        }
+
+        header::before { left: -175px; }
+        header::after { right: -175px; top: 18px; }
 
         h1 {
-            font-size: 2.5rem;
             margin: 0;
+            font-size: clamp(1.6rem, 5vw, 3rem);
+            letter-spacing: .045em;
+            line-height: 1.15;
         }
 
-        h2, h3 {
-            font-size: 1.6rem;
-            color: #34495e;
-            margin-bottom: 20px;
+        .header-title::after {
+            content: "";
+            display: block;
+            width: 58px;
+            height: 2px;
+            margin: 24px auto 0;
+            background: var(--gold);
         }
 
         .tables {
-            margin: 20px auto;
-            max-width: 1200px;
-            padding: 0 20px;
+            width: min(100% - 32px, 1200px);
+            margin: 32px auto 48px;
         }
 
-        .table-container {
-            background-color: #fff;
-            padding: 30px;
-            border-radius: 8px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            margin-top: 20px;
-            overflow-x: auto;
+        .table-container, .instructions {
+            margin-bottom: 22px;
+            padding: clamp(16px, 3vw, 30px);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: var(--paper);
+            box-shadow: 0 12px 32px #12392e0d;
+        }
+
+        .table-container { overflow-x: auto; }
+
+        h2, h3 {
+            margin: 0 0 20px;
+            padding-left: 12px;
+            border-left: 3px solid var(--gold);
+            color: var(--pine);
+            font-size: clamp(1rem, 2.4vw, 1.3rem);
+            letter-spacing: .035em;
         }
 
         table {
             width: 100%;
+            min-width: 580px;
             border-collapse: collapse;
+            font-size: .9rem;
         }
 
         th, td {
-            padding: 12px;
+            padding: 12px 14px;
             text-align: left;
-            border-bottom: 1px solid #e0e0e0;
+            border-bottom: 1px solid var(--line);
         }
 
-        th {
-            background-color: #ecf0f1;
-            color: #2c3e50;
-            font-weight: bold;
-        }
-
-        td {
-            font-size: 1rem;
-            color: #2c3e50; /* Zmieniamy kolor tekstu na ciemniejszy */
-        }
+        th { background: var(--muted); color: var(--pine); }
+        tbody tr:nth-child(even) { background: #f7f9f5; }
+        tbody tr:hover, tbody tr:focus-within { background: #f5eedf; }
 
         .copy-btn {
-            background: none;
-            border: none;
-            cursor: pointer;
-            font-size: 20px;
-            color: #3498db;
-            transition: color 0.3s;
-        }
-
-        .copy-btn:hover {
-            color: #2980b9;
-        }
-
-        .instructions {
-            background-color: #ecf0f1;
-            padding: 30px;
+            min-width: 32px;
+            min-height: 32px;
+            margin-inline-start: 4px;
+            border: 1px solid #ddcbd0;
             border-radius: 8px;
-            margin-top: 40px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            background: #fff8f8;
+            color: var(--wine);
+            font-size: 1rem;
+            cursor: pointer;
         }
 
-        .instructions h3 {
-            font-size: 1.6rem;
-            color: #34495e;
-            margin-bottom: 15px;
-        }
+        .copy-btn:hover { background: #f1e2e5; }
+        .copy-btn:focus-visible { outline: 2px solid var(--wine); outline-offset: 2px; }
 
-        .instructions ol {
-            padding-left: 20px;
-        }
+        .instructions { background: #f7f4e9; }
+        .instructions ol { margin-bottom: 0; padding-left: 22px; }
+        .instructions li + li { margin-top: 12px; }
 
-        .instructions li {
-            margin-bottom: 15px;
-            line-height: 1.6;
-        }
-
-        /* Animacje i efekty */
-        table {
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        table:hover {
-            transform: scale(1.02);
-            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
-        }
-
-        /* Responsywność */
-        @media (max-width: 768px) {
-            h1 {
-                font-size: 2rem;
-            }
-
-            .tables {
-                padding: 0 10px;
-            }
-
-            table {
-                font-size: 0.9rem;
-            }
-
-            .copy-btn {
-                font-size: 18px;
-            }
-
-            .instructions {
-                padding: 20px;
-            }
+        @media (max-width: 600px) {
+            header { min-height: 170px; }
+            .tables { margin-top: 20px; }
+            th, td { padding: 9px 10px; }
         }
     </style>
 </head>
 
 <body>
     <header>
-        <h1>WASZKA-SECURITY v2</h1>
+        <h1 class="header-title">WASZKA-SECURITY v2</h1>
     </header>
 
     <section class="tables">
