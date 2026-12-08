@@ -1,466 +1,1070 @@
 <!DOCTYPE html>
 <html lang="pl">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WASZKA-SECURITY v2</title>
+    <title>WASZKA SECURITY v3</title>
     <style>
         :root {
             color-scheme: light;
-            --pine: #12392e;
-            --ink: #20372f;
-            --muted: #eaf1eb;
+            --ink: #1a332b;
+            --muted: #50675f;
+            --line: #dce7df;
+            --pine: #122e25;
             --paper: #fffefa;
-            --gold: #d7bc80;
-            --line: #e2e8e1;
-            --wine: #803646;
+            --gold: #e2c789;
+            --wine: #793b49;
         }
 
         *, *::before, *::after { box-sizing: border-box; }
-
         body {
             margin: 0;
-            font: 1rem/1.5 "Segoe UI", Tahoma, sans-serif;
+            background: #edf2ee;
             color: var(--ink);
-            background: linear-gradient(160deg, #edf3ee, #faf7ee 60%, #eef3ef);
+            font: 1rem/1.5 "Segoe UI", Tahoma, sans-serif;
         }
 
-        header {
-            position: relative;
-            isolation: isolate;
-            overflow: hidden;
+        .layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 100vh; }
+        .sidebar {
+            background: var(--pine);
+            padding: 32px 18px;
+            color: #f8faf2;
+        }
+        .sidebar-inner { position: sticky; top: 32px; }
+        .brand { display: flex; align-items: center; gap: 12px; margin: 0 0 34px; }
+        .brand-mark {
             display: grid;
             place-items: center;
-            min-height: 225px;
-            padding: 48px 24px;
-            text-align: center;
-            color: var(--paper);
-            background: linear-gradient(115deg, #102d26, #1d4b3b);
-            border-bottom: 4px solid var(--gold);
+            width: 38px;
+            height: 38px;
+            flex: 0 0 auto;
+            border: 1px solid #e2c78980;
+            border-radius: 12px;
+            color: var(--gold);
+            font-size: 1.25rem;
         }
+        .brand-name { font-weight: 750; line-height: 1.1; letter-spacing: .04em; }
+        .brand-name small { display: block; margin-top: 5px; color: var(--gold); }
+        nav { display: grid; gap: 8px; }
+        nav a {
+            padding: 10px 12px;
+            border-radius: 8px;
+            color: inherit;
+            text-decoration: none;
+            font-size: .9rem;
+        }
+        nav a:first-child, nav a:hover { background: #ffffff16; }
+        :focus-visible { outline: 2px solid #ad7940; outline-offset: 3px; }
 
-        header::before, header::after {
+        main {
+            width: min(100%, 1480px);
+            margin: 0 auto;
+            padding: clamp(16px, 3vw, 42px);
+        }
+        .hero {
+            position: relative;
+            isolation: isolate;
+            display: grid;
+            align-content: end;
+            overflow: hidden;
+            min-height: 194px;
+            padding: clamp(22px, 4vw, 48px);
+            border-radius: 19px;
+            border-bottom: 3px solid var(--gold);
+            color: #fffdf6;
+            background: linear-gradient(110deg, #17372c 12%, #254e3e 72%, #355c50);
+        }
+        .hero::before, .hero::after {
             content: "";
             position: absolute;
             z-index: -1;
-            top: -105px;
-            width: 310px;
-            aspect-ratio: 1;
-            border: 1px solid #d7bc8060;
-            border-radius: 50%;
-            box-shadow: 0 0 0 16px #d7bc8014, 0 0 0 36px #d7bc8010;
+            inset: 0;
             pointer-events: none;
         }
-
-        header::before { left: -175px; }
-        header::after { right: -175px; top: 18px; }
-
-        h1 {
-            margin: 0;
-            font-size: clamp(1.6rem, 5vw, 3rem);
-            letter-spacing: .045em;
-            line-height: 1.15;
+        .hero::before {
+            background:
+                radial-gradient(ellipse at 98% 0, #d6f1f680, transparent 47%),
+                repeating-linear-gradient(130deg, transparent 0 25px, #d7ecdf37 26px, transparent 27px 56px);
+            mask-image: linear-gradient(100deg, transparent 45%, #000);
         }
-
-        .header-title::after {
-            content: "";
-            display: block;
-            width: 58px;
-            height: 2px;
-            margin: 24px auto 0;
-            background: var(--gold);
+        .hero::after {
+            background-image:
+                radial-gradient(circle, #fff 0 1px, transparent 1.8px),
+                radial-gradient(circle, #d7f0f3ae 0 1.5px, transparent 2.4px);
+            background-size: 87px 92px, 153px 137px;
+            background-position: 8px 0, 39px 24px;
+            mask-image: linear-gradient(100deg, transparent 50%, #0008);
+            animation: snow 34s linear infinite;
         }
-
-        .tables {
-            width: min(100% - 32px, 1200px);
-            margin: 32px auto 48px;
+        .light-string {
+            position: absolute;
+            z-index: -1;
+            top: 10px;
+            left: 0;
+            width: 100%;
+            height: 85px;
+            overflow: visible;
+            pointer-events: none;
         }
-
-        .table-container, .instructions {
-            margin-bottom: 22px;
-            padding: clamp(16px, 3vw, 30px);
+        .light-wire {
+            fill: none;
+            stroke: #d7d9be;
+            stroke-width: 1.4;
+            vector-effect: non-scaling-stroke;
+        }
+        .bulb {
+            fill: #ffd879;
+            filter: drop-shadow(0 0 4px #ffd879) drop-shadow(0 0 9px #ffc75a);
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: twinkle 2.8s ease-in-out infinite alternate;
+        }
+        .bulb:nth-of-type(3n) { fill: #f3a5a0; filter: drop-shadow(0 0 4px #f3a5a0) drop-shadow(0 0 9px #ed8e85); animation-delay: -1.2s; }
+        .bulb:nth-of-type(3n + 1) { animation-delay: -.6s; }
+        .bulb:nth-of-type(4n) { fill: #a9dfbf; filter: drop-shadow(0 0 4px #a9dfbf) drop-shadow(0 0 9px #8bd1a9); animation-delay: -1.8s; }
+        @keyframes twinkle {
+            from { opacity: .68; transform: scale(.88); }
+            to { opacity: 1; transform: scale(1.12); }
+        }
+        @media (max-width: 760px) {
+            .light-string { top: 5px; height: 62px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .bulb { animation: none; }
+        }
+        @keyframes snow {
+            to { background-position: 8px 92px, 39px 161px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .hero::after { animation: none; }
+        }
+        h1, h2, h3 { margin: 0; line-height: 1.15; }
+        h1 { font-size: clamp(1.75rem, 4.2vw, 3.6rem); letter-spacing: -.035em; }
+        h1 span { color: var(--gold); white-space: nowrap; }
+        h2 { font-size: 1.4rem; letter-spacing: -.02em; }
+        h3 { font-size: 1rem; }
+        .table-panel, .instructions {
+            margin-top: 24px;
             border: 1px solid var(--line);
             border-radius: 16px;
             background: var(--paper);
-            box-shadow: 0 12px 32px #12392e0d;
+            box-shadow: 0 8px 24px #122e250a;
         }
-
-        .table-container { overflow-x: auto; }
-
-        h2, h3 {
-            margin: 0 0 20px;
-            padding-left: 12px;
-            border-left: 3px solid var(--gold);
-            color: var(--pine);
-            font-size: clamp(1rem, 2.4vw, 1.3rem);
-            letter-spacing: .035em;
+        .section-title { padding: 20px 22px; }
+        .table-scroll { overflow: auto; }
+        table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+        th, td { padding: 11px 12px; text-align: left; vertical-align: middle; }
+        th {
+            background: #e9f1e9;
+            color: var(--muted);
+            font-size: .76rem;
+            letter-spacing: .045em;
+            text-transform: uppercase;
         }
-
-        table {
-            width: 100%;
-            min-width: 580px;
-            border-collapse: collapse;
-            font-size: .9rem;
-        }
-
-        th, td {
-            padding: 12px 14px;
-            text-align: left;
-            border-bottom: 1px solid var(--line);
-        }
-
-        th { background: var(--muted); color: var(--pine); }
-        tbody tr:nth-child(even) { background: #f7f9f5; }
-        tbody tr:hover, tbody tr:focus-within { background: #f5eedf; }
-
+        th:first-child { width: 15%; }
+        th:nth-child(2) { width: 11%; }
+        th:nth-child(3) { width: 32%; }
+        th:nth-child(4), th:nth-child(5) { width: 21%; }
+        td { border-top: 1px solid var(--line); font-size: .82rem; }
+        tbody tr:nth-child(even) { background: #f7faf6; }
+        tbody tr:hover, tbody tr:focus-within { background: #f7efdf; }
+        .cell { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+        .value { overflow-wrap: anywhere; }
+        td:nth-child(1) .value, td:nth-child(2) .value { white-space: nowrap; font-variant-numeric: tabular-nums; }
+        td:nth-child(2) .value { font-size: .95rem; font-weight: 750; }
+        td:nth-child(3) .value { font-weight: 650; }
+        td:nth-child(4) .value { color: var(--wine); }
+        .mobile-label { display: none; }
         .copy-btn {
-            min-width: 32px;
-            min-height: 32px;
-            margin-inline-start: 4px;
-            border: 1px solid #ddcbd0;
+            position: relative;
+            flex: 0 0 29px;
+            width: 29px;
+            height: 29px;
+            padding: 0;
+            border: 1px solid #d6e2d9;
             border-radius: 8px;
-            background: #fff8f8;
-            color: var(--wine);
+            background: #fffefa;
+            color: #285543;
             font-size: 1rem;
+            line-height: 1;
             cursor: pointer;
         }
+        .copy-btn:hover, .copy-btn[data-message] { background: #dceddf; border-color: #93b7a0; }
+        .copy-btn[data-message]::after {
+            content: attr(data-message);
+            position: absolute;
+            z-index: 1;
+            right: 0;
+            top: 100%;
+            margin-top: 3px;
+            padding: 4px 8px;
+            border-radius: 6px;
+            background: var(--pine);
+            color: #fff;
+            white-space: nowrap;
+            font: .75rem/1.3 "Segoe UI", sans-serif;
+        }
+        tbody tr:last-child .copy-btn[data-message]::after { top: auto; bottom: 100%; margin-bottom: 3px; }
+        .instructions { padding-bottom: 20px; }
+        .instruction-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 0 20px; }
+        .instruction-grid article { background: #f3f5ed; border-radius: 11px; padding: 18px; }
+        ol { padding-left: 20px; margin-bottom: 0; }
+        li + li { margin-top: 8px; }
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+        }
 
-        .copy-btn:hover { background: #f1e2e5; }
-        .copy-btn:focus-visible { outline: 2px solid var(--wine); outline-offset: 2px; }
-
-        .instructions { background: #f7f4e9; }
-        .instructions ol { margin-bottom: 0; padding-left: 22px; }
-        .instructions li + li { margin-top: 12px; }
-
-        @media (max-width: 600px) {
-            header { min-height: 170px; }
-            .tables { margin-top: 20px; }
-            th, td { padding: 9px 10px; }
+        @media (max-width: 1180px) {
+            .layout { grid-template-columns: 1fr; }
+            .sidebar { padding: 12px 20px; }
+            .sidebar-inner { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+            .brand { margin: 0; }
+            nav { display: flex; flex-wrap: wrap; }
+        }
+        @media (max-width: 880px) {
+            .hero { min-height: 150px; }
+            .sidebar-inner { flex-wrap: wrap; }
+            .table-scroll { padding: 0 12px 12px; }
+            table, tbody { display: block; }
+            thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+            tbody { display: grid; gap: 10px; }
+            tbody tr {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                padding: 6px 12px;
+                border: 1px solid var(--line);
+                border-radius: 12px;
+                background: #f7faf6;
+            }
+            td { display: block; padding: 7px 4px; }
+            td:nth-child(-n+2) { border-top: 0; }
+            td:nth-child(n+3) { grid-column: 1 / -1; }
+            .mobile-label {
+                display: block;
+                color: var(--muted);
+                font-size: .7rem;
+                font-weight: 650;
+                text-transform: uppercase;
+                letter-spacing: .04em;
+            }
+            .copy-btn { height: 34px; flex-basis: 34px; }
+            .instruction-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
-
 <body>
-    <header>
-        <h1 class="header-title">WASZKA-SECURITY v2</h1>
-    </header>
-
-    <section class="tables">
-        <div class="table-container">
-            <h2>PRZEBIEG ZMIANY</h2>
-            <table id="table-przebieg">
-                <thead>
-                    <tr>
-                        <th>Data</th>
-                        <th>Godzina</th>
-                        <th>Opis zdarzenia</th>
-                        <th>Rodzaj zdarzenia</th>
-                        <th>Podjęte działania</th>
-                    </tr>
-                </thead>
-                <tbody id="table-body">
-                    <tr>
-                        <td id="cell-1">2026-03-05
-                            <button class="copy-btn">⎘</button>
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="sidebar-inner">
+                <div class="brand">
+                    <span class="brand-mark" aria-hidden="true">W</span>
+                    <span class="brand-name">WASZKA<small>SECURITY</small></span>
+                </div>
+                <nav aria-label="Nawigacja po stronie">
+                    <a href="#przebieg">Przebieg zmiany</a>
+                    <a href="#instrukcje">Instrukcje</a>
+                </nav>
+            </div>
+        </aside>
+        <main>
+            <header class="hero">
+                <svg class="light-string" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+                    <path class="light-wire" d="M0 10 Q125 77 250 42 T500 45 T750 42 T1000 10"/>
+                    <circle class="bulb" cx="30" cy="27" r="5"/>
+                    <circle class="bulb" cx="95" cy="48" r="5"/>
+                    <circle class="bulb" cx="160" cy="58" r="5"/>
+                    <circle class="bulb" cx="225" cy="49" r="5"/>
+                    <circle class="bulb" cx="290" cy="37" r="5"/>
+                    <circle class="bulb" cx="355" cy="37" r="5"/>
+                    <circle class="bulb" cx="420" cy="44" r="5"/>
+                    <circle class="bulb" cx="485" cy="46" r="5"/>
+                    <circle class="bulb" cx="550" cy="45" r="5"/>
+                    <circle class="bulb" cx="615" cy="41" r="5"/>
+                    <circle class="bulb" cx="680" cy="37" r="5"/>
+                    <circle class="bulb" cx="745" cy="40" r="5"/>
+                    <circle class="bulb" cx="810" cy="49" r="5"/>
+                    <circle class="bulb" cx="875" cy="51" r="5"/>
+                    <circle class="bulb" cx="940" cy="34" r="5"/>
+                    <circle class="bulb" cx="985" cy="15" r="5"/>
+                </svg>
+                <h1>WASZKA SECURITY <span>v3</span></h1>
+            </header>
+            <section class="table-panel" id="przebieg" aria-labelledby="shift-title">
+                <h2 class="section-title" id="shift-title">Przebieg zmiany</h2>
+                <div class="table-scroll">
+                    <table id="table-przebieg" role="table" aria-labelledby="shift-title">
+                        <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Data</th><th scope="col" role="columnheader">Godzina</th><th scope="col" role="columnheader">Opis zdarzenia</th><th scope="col" role="columnheader">Rodzaj zdarzenia</th><th scope="col" role="columnheader">Podjęte działania</th></tr></thead>
+                        <tbody id="table-body" role="rowgroup">
+                    <tr role="row">
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Data</span>
+                            <div class="cell">
+                                <span class="value">2026-03-05</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Data"><span aria-hidden="true">⎘</span></button>
+                            </div>
                         </td>
-                        <td id="cell-2">07:00
-                            <button class="copy-btn">⎘</button>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Godzina</span>
+                            <div class="cell">
+                                <span class="value">07:00</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Godzina"><span aria-hidden="true">⎘</span></button>
+                            </div>
                         </td>
-                        <td id="cell-3">ROZPOCZĘCIE ZMIANY
-                            <button class="copy-btn">⎘</button>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Opis zdarzenia</span>
+                            <div class="cell">
+                                <span class="value">ROZPOCZĘCIE ZMIANY</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Opis zdarzenia"><span aria-hidden="true">⎘</span></button>
+                            </div>
                         </td>
-                        <td id="cell-4">INNE
-                            <button class="copy-btn">⎘</button>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Rodzaj zdarzenia</span>
+                            <div class="cell">
+                                <span class="value">INNE</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Rodzaj zdarzenia"><span aria-hidden="true">⎘</span></button>
+                            </div>
                         </td>
-                        <td id="cell-5">
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td id="cell-6">2026-03-05
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-7">07:15
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-8">KOLORYT - FIRMA SPRZĄTAJĄCA
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-9">INNE
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-10">WYDANIE KLUCZY
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td id="cell-11">2026-03-05
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-12">08:01
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-13">ODBICIE PUNKTU W BIURZE OCHRONY
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-14">WYKONANIE OBCHODÓW ZGZ Z ZALECENIAMI
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-15">
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                    </tr>
-                     <tr>
-                        <td id="cell-6">2026-03-05
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-7">14:30
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-8">KOLORYT - FIRMA SPRZĄTAJĄCA
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-9">INNE
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-10">PRZYJĘCIE KLUCZY
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                    <tr>
-                        <td id="cell-16">2026-03-05
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-17">20:00
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-18">OBCHÓD OBIEKTU
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-19">WYKONANIE OBCHODÓW ZGZ Z ZALECENIAMI
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-20">
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                    <tr>
-                        <td id="cell-16">2026-03-05
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-17">20:01
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-18">ZAZBROJENIE ALARMU - ILG
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-19">INNE
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-20">
-                            <button class="copy-btn">⎘</button>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Podjęte działania</span>
+                            <div class="cell">
+                                <span class="value"></span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Podjęte działania"><span aria-hidden="true">⎘</span></button>
+                            </div>
                         </td>
                     </tr>
-                    <tr>
-                        <td id="cell-16">2026-03-05
-                            <button class="copy-btn">⎘</button>
+                    <tr role="row">
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Data</span>
+                            <div class="cell">
+                                <span class="value">2026-03-05</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Data"><span aria-hidden="true">⎘</span></button>
+                            </div>
                         </td>
-                        <td id="cell-17">20:07
-                            <button class="copy-btn">⎘</button>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Godzina</span>
+                            <div class="cell">
+                                <span class="value">07:15</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Godzina"><span aria-hidden="true">⎘</span></button>
+                            </div>
                         </td>
-                        <td id="cell-18">PRZYJECIE KLUCZY DO - ILG
-                            <button class="copy-btn">⎘</button>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Opis zdarzenia</span>
+                            <div class="cell">
+                                <span class="value">KOLORYT - FIRMA SPRZĄTAJĄCA</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Opis zdarzenia"><span aria-hidden="true">⎘</span></button>
+                            </div>
                         </td>
-                        <td id="cell-19">INNE
-                            <button class="copy-btn">⎘</button>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Rodzaj zdarzenia</span>
+                            <div class="cell">
+                                <span class="value">INNE</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Rodzaj zdarzenia"><span aria-hidden="true">⎘</span></button>
+                            </div>
                         </td>
-                        <td id="cell-20">
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                    <tr>
-                        <td id="cell-16">2026-03-05
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-17">22:01
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-18">ZAZBROJENIE ALARMU - YLPL
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-19">INNE
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-20">
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                    <tr>
-                        <td id="cell-21">2026-03-06
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-22">22:07
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-23">PRZYJĘCIE KLUCZY DO YLPL
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-24">INNE
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-25">-
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <tr>
-                        <td id="cell-21">2026-03-06
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-22">00:01
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-23">OBCHÓD OBIEKTU
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-24">WYKONANIE OBCHODU ZG Z ZALECENIAMI
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-25">-
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                            <tr>
-                        <td id="cell-21">2026-03-06
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-22">5:30
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-23">OTWARCIE BRAMY WJAZDOWEJ
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-24">INNE
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-25">-
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                                 <tr>
-                        <td id="cell-6">2026-03-05
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-7">5:37
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-8">WYDANIE KLUCZY DO ILG
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-9">INNE
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-10">-
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                                      <tr>
-                        <td id="cell-6">2026-03-05
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-7">5:40
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-8">ROZBROJENIE ALARMU ILG
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-9">INNE
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-10">-
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                                           <tr>
-                        <td id="cell-6">2026-03-05
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-7">5:45
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-8">WYDANIE KLUCZY DO YLPL
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-9">INNE
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-10">-
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                                                <tr>
-                        <td id="cell-6">2026-03-05
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-7">5:50
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-8">ROZBROJENIE ALARMU YLPL
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-9">INNE
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-10">-
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                                                      <tr>
-                        <td id="cell-6">2026-03-05
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-7">6:59
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-8">ZAKOŃCZENIE SŁUŻBY PRZEKAZANIE ZMIANY
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-9">ZAKOŃCZENIE ZMIANY
-                            <button class="copy-btn">⎘</button>
-                        </td>
-                        <td id="cell-10">
-                            <button class="copy-btn">⎘</button>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Podjęte działania</span>
+                            <div class="cell">
+                                <span class="value">WYDANIE KLUCZY</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Podjęte działania"><span aria-hidden="true">⎘</span></button>
+                            </div>
                         </td>
                     </tr>
-                </tbody>
-            </table>
-        </div>
-    </section>
-
-    <section class="instructions">
-        <h3>Instrukcje tworzenia raportu:</h3>
+                    <tr role="row">
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Data</span>
+                            <div class="cell">
+                                <span class="value">2026-03-05</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Data"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Godzina</span>
+                            <div class="cell">
+                                <span class="value">08:01</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Godzina"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Opis zdarzenia</span>
+                            <div class="cell">
+                                <span class="value">ODBICIE PUNKTU W BIURZE OCHRONY</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Opis zdarzenia"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Rodzaj zdarzenia</span>
+                            <div class="cell">
+                                <span class="value">WYKONANIE OBCHODÓW ZGZ Z ZALECENIAMI</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Rodzaj zdarzenia"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Podjęte działania</span>
+                            <div class="cell">
+                                <span class="value"></span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Podjęte działania"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr role="row">
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Data</span>
+                            <div class="cell">
+                                <span class="value">2026-03-05</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Data"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Godzina</span>
+                            <div class="cell">
+                                <span class="value">14:30</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Godzina"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Opis zdarzenia</span>
+                            <div class="cell">
+                                <span class="value">KOLORYT - FIRMA SPRZĄTAJĄCA</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Opis zdarzenia"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Rodzaj zdarzenia</span>
+                            <div class="cell">
+                                <span class="value">INNE</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Rodzaj zdarzenia"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Podjęte działania</span>
+                            <div class="cell">
+                                <span class="value">PRZYJĘCIE KLUCZY</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Podjęte działania"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr role="row">
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Data</span>
+                            <div class="cell">
+                                <span class="value">2026-03-05</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Data"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Godzina</span>
+                            <div class="cell">
+                                <span class="value">20:00</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Godzina"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Opis zdarzenia</span>
+                            <div class="cell">
+                                <span class="value">OBCHÓD OBIEKTU</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Opis zdarzenia"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Rodzaj zdarzenia</span>
+                            <div class="cell">
+                                <span class="value">WYKONANIE OBCHODÓW ZGZ Z ZALECENIAMI</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Rodzaj zdarzenia"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Podjęte działania</span>
+                            <div class="cell">
+                                <span class="value"></span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Podjęte działania"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr role="row">
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Data</span>
+                            <div class="cell">
+                                <span class="value">2026-03-05</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Data"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Godzina</span>
+                            <div class="cell">
+                                <span class="value">20:01</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Godzina"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Opis zdarzenia</span>
+                            <div class="cell">
+                                <span class="value">ZAZBROJENIE ALARMU - ILG</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Opis zdarzenia"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Rodzaj zdarzenia</span>
+                            <div class="cell">
+                                <span class="value">INNE</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Rodzaj zdarzenia"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Podjęte działania</span>
+                            <div class="cell">
+                                <span class="value"></span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Podjęte działania"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr role="row">
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Data</span>
+                            <div class="cell">
+                                <span class="value">2026-03-05</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Data"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Godzina</span>
+                            <div class="cell">
+                                <span class="value">20:07</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Godzina"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Opis zdarzenia</span>
+                            <div class="cell">
+                                <span class="value">PRZYJECIE KLUCZY DO - ILG</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Opis zdarzenia"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Rodzaj zdarzenia</span>
+                            <div class="cell">
+                                <span class="value">INNE</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Rodzaj zdarzenia"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Podjęte działania</span>
+                            <div class="cell">
+                                <span class="value"></span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Podjęte działania"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr role="row">
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Data</span>
+                            <div class="cell">
+                                <span class="value">2026-03-05</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Data"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Godzina</span>
+                            <div class="cell">
+                                <span class="value">22:01</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Godzina"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Opis zdarzenia</span>
+                            <div class="cell">
+                                <span class="value">ZAZBROJENIE ALARMU - YLPL</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Opis zdarzenia"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Rodzaj zdarzenia</span>
+                            <div class="cell">
+                                <span class="value">INNE</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Rodzaj zdarzenia"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Podjęte działania</span>
+                            <div class="cell">
+                                <span class="value"></span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Podjęte działania"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr role="row">
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Data</span>
+                            <div class="cell">
+                                <span class="value">2026-03-06</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Data"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Godzina</span>
+                            <div class="cell">
+                                <span class="value">22:07</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Godzina"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Opis zdarzenia</span>
+                            <div class="cell">
+                                <span class="value">PRZYJĘCIE KLUCZY DO YLPL</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Opis zdarzenia"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Rodzaj zdarzenia</span>
+                            <div class="cell">
+                                <span class="value">INNE</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Rodzaj zdarzenia"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Podjęte działania</span>
+                            <div class="cell">
+                                <span class="value">-</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Podjęte działania"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr role="row">
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Data</span>
+                            <div class="cell">
+                                <span class="value">2026-03-06</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Data"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Godzina</span>
+                            <div class="cell">
+                                <span class="value">00:01</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Godzina"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Opis zdarzenia</span>
+                            <div class="cell">
+                                <span class="value">OBCHÓD OBIEKTU</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Opis zdarzenia"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Rodzaj zdarzenia</span>
+                            <div class="cell">
+                                <span class="value">WYKONANIE OBCHODU ZG Z ZALECENIAMI</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Rodzaj zdarzenia"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Podjęte działania</span>
+                            <div class="cell">
+                                <span class="value">-</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Podjęte działania"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr role="row">
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Data</span>
+                            <div class="cell">
+                                <span class="value">2026-03-06</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Data"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Godzina</span>
+                            <div class="cell">
+                                <span class="value">03:30</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Godzina"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Opis zdarzenia</span>
+                            <div class="cell">
+                                <span class="value">POWIADOMIENIE CENTRALI O ŚLISKIEJ NAWIERZCHNI NA TERENIE CENTRUM MAGAZYNOWO-LOGISTYCZNEGO</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Opis zdarzenia"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Rodzaj zdarzenia</span>
+                            <div class="cell">
+                                <span class="value">INNE</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Rodzaj zdarzenia"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Podjęte działania</span>
+                            <div class="cell">
+                                <span class="value">PROŚBA O PRZYJAZD EKIPY W CELU ZABEZPIECZENIA NAWIERZCHNI CHLORKIEM MAGNEZU</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Podjęte działania"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr role="row">
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Data</span>
+                            <div class="cell">
+                                <span class="value">2026-03-06</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Data"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Godzina</span>
+                            <div class="cell">
+                                <span class="value">04:30</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Godzina"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Opis zdarzenia</span>
+                            <div class="cell">
+                                <span class="value">ZASTOSOWANIE CHLORKU MAGNEZU NA TERENIE CENTRUM MAGAZYNOWO-LOGISTYCZNEGO</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Opis zdarzenia"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Rodzaj zdarzenia</span>
+                            <div class="cell">
+                                <span class="value">INNE</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Rodzaj zdarzenia"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Podjęte działania</span>
+                            <div class="cell">
+                                <span class="value">ZABEZPIECZENIE ŚLISKICH ODCINKÓW NAWIERZCHNI</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Podjęte działania"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr role="row">
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Data</span>
+                            <div class="cell">
+                                <span class="value">2026-03-06</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Data"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Godzina</span>
+                            <div class="cell">
+                                <span class="value">5:30</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Godzina"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Opis zdarzenia</span>
+                            <div class="cell">
+                                <span class="value">OTWARCIE BRAMY WJAZDOWEJ</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Opis zdarzenia"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Rodzaj zdarzenia</span>
+                            <div class="cell">
+                                <span class="value">INNE</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Rodzaj zdarzenia"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Podjęte działania</span>
+                            <div class="cell">
+                                <span class="value">-</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Podjęte działania"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr role="row">
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Data</span>
+                            <div class="cell">
+                                <span class="value">2026-03-05</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Data"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Godzina</span>
+                            <div class="cell">
+                                <span class="value">5:37</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Godzina"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Opis zdarzenia</span>
+                            <div class="cell">
+                                <span class="value">WYDANIE KLUCZY DO ILG</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Opis zdarzenia"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Rodzaj zdarzenia</span>
+                            <div class="cell">
+                                <span class="value">INNE</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Rodzaj zdarzenia"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Podjęte działania</span>
+                            <div class="cell">
+                                <span class="value">-</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Podjęte działania"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr role="row">
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Data</span>
+                            <div class="cell">
+                                <span class="value">2026-03-05</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Data"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Godzina</span>
+                            <div class="cell">
+                                <span class="value">5:40</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Godzina"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Opis zdarzenia</span>
+                            <div class="cell">
+                                <span class="value">ROZBROJENIE ALARMU ILG</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Opis zdarzenia"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Rodzaj zdarzenia</span>
+                            <div class="cell">
+                                <span class="value">INNE</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Rodzaj zdarzenia"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Podjęte działania</span>
+                            <div class="cell">
+                                <span class="value">-</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Podjęte działania"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr role="row">
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Data</span>
+                            <div class="cell">
+                                <span class="value">2026-03-05</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Data"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Godzina</span>
+                            <div class="cell">
+                                <span class="value">5:45</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Godzina"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Opis zdarzenia</span>
+                            <div class="cell">
+                                <span class="value">WYDANIE KLUCZY DO YLPL</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Opis zdarzenia"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Rodzaj zdarzenia</span>
+                            <div class="cell">
+                                <span class="value">INNE</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Rodzaj zdarzenia"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Podjęte działania</span>
+                            <div class="cell">
+                                <span class="value">-</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Podjęte działania"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr role="row">
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Data</span>
+                            <div class="cell">
+                                <span class="value">2026-03-05</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Data"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Godzina</span>
+                            <div class="cell">
+                                <span class="value">5:50</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Godzina"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Opis zdarzenia</span>
+                            <div class="cell">
+                                <span class="value">ROZBROJENIE ALARMU YLPL</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Opis zdarzenia"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Rodzaj zdarzenia</span>
+                            <div class="cell">
+                                <span class="value">INNE</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Rodzaj zdarzenia"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Podjęte działania</span>
+                            <div class="cell">
+                                <span class="value">-</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Podjęte działania"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr role="row">
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Data</span>
+                            <div class="cell">
+                                <span class="value">2026-03-05</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Data"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Godzina</span>
+                            <div class="cell">
+                                <span class="value">6:59</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Godzina"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Opis zdarzenia</span>
+                            <div class="cell">
+                                <span class="value">ZAKOŃCZENIE SŁUŻBY PRZEKAZANIE ZMIANY</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Opis zdarzenia"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Rodzaj zdarzenia</span>
+                            <div class="cell">
+                                <span class="value">ZAKOŃCZENIE ZMIANY</span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Rodzaj zdarzenia"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="mobile-label" aria-hidden="true">Podjęte działania</span>
+                            <div class="cell">
+                                <span class="value"></span>
+                                <button type="button" class="copy-btn" aria-label="Kopiuj: Podjęte działania"><span aria-hidden="true">⎘</span></button>
+                            </div>
+                        </td>
+                    </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            <section class="instructions" id="instrukcje" aria-labelledby="instructions-title">
+                <h2 class="section-title" id="instructions-title">Instrukcje</h2>
+                <div class="instruction-grid">
+        <article><h3>Kolejność przygotowania raportu:</h3>
         <ol>
-            <li><strong>Obsada obiektu:</strong> Określ, kto pełnił służbę w danym dniu.GODZINY OD 7:00 DO 6:59</li>
-            <li><strong>Przebieg zmiany:</strong> Zapisuj każde zdarzenie, które miało miejsce w trakcie zmiany.</li>
-            <li><strong>Wyposażenie ochrony:</strong>Zaznacz ptaszkiem Tak przy każdym przedmiocie</li>
-        </ol>
-        <h3>Raportowanie:</h3>
+            <li><strong>Rozpocznij zmianę:</strong> W sekcji „Przebieg zmiany” wybierz zdarzenie „ROZPOCZĘCIE ZMIANY”.</li>
+            <li><strong>Uzupełnij obsadę:</strong> Określ, kto pełnił służbę w danym dniu. Raport obejmuje godziny od 07:00 do 06:59.</li>
+            <li><strong>Uzupełnij wyposażenie ochrony:</strong> Zaznacz „Tak” przy każdym przedmiocie.</li>
+            <li><strong>Dodaj pozostałe zdarzenia:</strong> Zapisuj w przebiegu zmiany zdarzenia z całej służby.</li>
+        </ol></article>
+        <article><h3>Raportowanie:</h3>
         <ol>
             <li>Wejdź na zakładkę RAPORTY</li>
             <li>Wybierz "Raport dobowy"</li>
             <li>Sprawdź dane, a następnie kliknij "Generuj" raport.</li>
             <li>Na końcu kliknij przycisk wyślij raport</li>
-        </ol>
-    </section>
-
+        </ol></article>
+    </div>
+            </section>
+        </main>
+    </div>
+    <div class="sr-only" id="copy-status" role="status"></div>
     <script>
-        // Funkcja kopiująca tekst z komórki do schowka
-        document.addEventListener("DOMContentLoaded", function () {
-            const copyButtons = document.querySelectorAll('.copy-btn');
-            
-            copyButtons.forEach(button => {
-                button.addEventListener('click', function() {
-                    const text = this.parentElement.innerText.replace("⎘", "").trim();
-                    const textarea = document.createElement('textarea');
-                    textarea.value = text;
-                    document.body.appendChild(textarea);
-                    textarea.select();
-                    document.execCommand('copy');
-                    document.body.removeChild(textarea);
-                    alert(`Skopiowano: ${text}`);
-                });
-            });
+        const table = document.querySelector('#table-przebieg');
+        const status = document.querySelector('#copy-status');
+        const feedbackTimers = new WeakMap();
+
+        function copyUsingSelection(value, button) {
+            const field = document.createElement('textarea');
+            field.value = value;
+            field.readOnly = true;
+            field.style.cssText = 'position:fixed;left:0;top:0;opacity:0;pointer-events:none';
+            document.body.append(field);
+            try {
+                field.select();
+                if (!document.execCommand('copy')) throw new Error('Kopiowanie niedostępne');
+            } finally {
+                field.remove();
+                if (document.activeElement === document.body) button.focus({ preventScroll: true });
+            }
+        }
+
+        async function copyValue(value, button) {
+            if (navigator.clipboard?.writeText) {
+                try {
+                    await navigator.clipboard.writeText(value);
+                    return;
+                } catch {
+                    // Local files and some browser settings require selection-based copying.
+                }
+            }
+            copyUsingSelection(value, button);
+        }
+
+        function setCurrentShiftDates() {
+            const now = new Date();
+            const shiftStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            if (now.getHours() < 7) shiftStart.setDate(shiftStart.getDate() - 1);
+
+            for (const row of table.tBodies[0].rows) {
+                const time = row.cells[1].querySelector('.value').textContent.trim();
+                const match = time.match(/^(\d{1,2}):(\d{2})$/);
+                if (!match) continue;
+
+                const rowDate = new Date(shiftStart);
+                if (Number(match[1]) < 7) rowDate.setDate(rowDate.getDate() + 1);
+
+                const formatted = [
+                    rowDate.getFullYear(),
+                    String(rowDate.getMonth() + 1).padStart(2, '0'),
+                    String(rowDate.getDate()).padStart(2, '0')
+                ].join('-');
+                row.cells[0].querySelector('.value').textContent = formatted;
+            }
+        }
+
+        setCurrentShiftDates();
+
+        table.addEventListener('click', async (event) => {
+            const button = event.target.closest('.copy-btn');
+            if (!button) return;
+            const value = button.parentElement.querySelector('.value').textContent.trim();
+            let message = 'Skopiowano';
+            try {
+                await copyValue(value, button);
+            } catch {
+                message = 'Kopiowanie nie powiodło się';
+            }
+            clearTimeout(feedbackTimers.get(button));
+            button.dataset.message = message;
+            status.textContent = message;
+            feedbackTimers.set(button, setTimeout(() => {
+                delete button.dataset.message;
+                if (status.textContent === message) status.textContent = '';
+            }, 1800));
         });
     </script>
 </body>
-
 </html>
